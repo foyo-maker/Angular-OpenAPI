@@ -1,0 +1,154 @@
+<div class="activity-call-list-container">
+    @if (isLoading) {
+    <div class="loading-state">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin loading-icon"></i>
+            <p>Loading activity calls...</p>
+        </div>
+    </div>
+    } @else if (paginatedActivityCalls().length === 0) {
+    <div class="empty-state">
+        <div class="empty-content">
+            <i class="fas fa-phone empty-icon"></i>
+            <h3>No Activity Calls Found</h3>
+            <p>Create your first activity call to get started!</p>
+        </div>
+    </div>
+    } @else {
+    <div class="table-container">
+        <table class="table" role="grid">
+            <thead>
+                <tr>
+                    <th class="index-header" scope="col">#</th>
+                    <th class="sortable date-header" (click)="sortBy('callDate')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('callDate')">
+                        Call Date
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('callDate')"></i>
+                    </th>
+                    <th class="sortable company-header" (click)="sortBy('companyID')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('companyID')">
+                        Company
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('companyID')"></i>
+                    </th>
+                    <th class="sortable type-header" (click)="sortBy('typeID')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('typeID')">
+                        Activity Type
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('typeID')"></i>
+                    </th>
+                    <th class="sortable system-header" (click)="sortBy('systemUsingID')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('systemUsingID')">
+                        System Type
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('systemUsingID')"></i>
+                    </th>
+                    @if (showNotes) {
+                    <th class="sortable notes-header" (click)="sortBy('notes')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('notes')">
+                        Notes
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('notes')"></i>
+                    </th>
+                    }
+                    <th class="sortable created-header" (click)="sortBy('createdBy')" scope="col" role="columnheader"
+                        [attr.aria-sort]="getAriaSort('createdBy')">
+                        Created By
+                        <i class="fas sort-icon" [ngClass]="getSortIcon('createdBy')"></i>
+                    </th>
+                    @if (showActions) {
+                    <th class="actions-header" scope="col">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (call of paginatedActivityCalls(); track call.id; let i = $index) {
+                <tr class="table-row">
+                    <td class="index-cell">
+                        <span class="index-badge">{{ getRowNumber(i) }}</span>
+                      </td>
+                    <td class="date-cell">{{ call.callDate | date:'dd/MM/yyyy' }}</td>
+                    <td class="company-cell">{{ call.companyID != null ? getCompanyName(call.companyID) : '-' }}</td>
+                    <td class="type-cell">{{ call.typeID != null ? activityTypes[call.typeID] : '-' }}</td>
+
+                    <td>{{ call.companyID != null ? getSystemUsingName(call.companyID) : '-' }}</td>
+                    @if (showNotes) {
+                    <td class="notes-cell" [title]="call.notes || ''">
+                        {{ call.notes || '-' }}
+                    </td>
+                    }
+                    <td class="created-cell">{{ getUserName(call.createdBy) }}</td> @if (showActions) {
+                    <td class="actions-cell">
+                        <div class="action-buttons">
+                            @if (showViewAction) {
+                            <button class="btn-action btn-view" (click)="onView(call)"
+                                title="View Activity Call Details" aria-label="View activity call details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            }
+                            @if (showEditAction) {
+                            <button class="btn-action btn-edit" (click)="onEdit(call)" title="Edit Activity Call"
+                                aria-label="Edit activity call">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            }
+                            @if (showDeleteAction) {
+                            <button class="btn-action btn-delete" (click)="onDelete(call)" title="Delete Activity Call"
+                                aria-label="Delete activity call">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            }
+
+                        </div>
+                    </td>
+                    }
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-wrapper">
+        <div class="pagination-info">
+            <div class="items-info">
+                <i class="fas fa-list-ul"></i>
+                <span>
+                    Showing {{ getRowNumber(0) }}-{{ getRowNumber(paginatedActivityCalls().length - 1) }}
+                    of {{ paginationData().totalItems }} items
+                </span>
+            </div>
+            <div class="page-size-selector">
+                <label for="pageSize">Items per page:</label>
+                <select id="pageSize" [value]="paginationData().pageSize"
+                    (change)="onPageSizeChange(+$any($event.target).value)" aria-label="Select items per page">
+                    <option value="5">5</option>
+                    <option value="8">8</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="pagination-controls">
+            <button class="btn-pagination btn-prev" [disabled]="paginationData().currentPage === 1"
+                (click)="previousPage()" title="Previous Page" aria-label="Previous page">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+
+            <div class="page-numbers">
+                @for (page of getPageNumbers(); track page) {
+                <button class="btn-page" [class.active]="page === paginationData().currentPage"
+                    [class.ellipsis]="page === '...'" (click)="goToPage(page)" [disabled]="page === '...'"
+                    [attr.aria-label]="page === '...' ? null : 'Go to page ' + page"
+                    [attr.aria-current]="page === paginationData().currentPage ? 'page' : null">
+                    {{ page }}
+                </button>
+                }
+            </div>
+
+            <button class="btn-pagination btn-next"
+                [disabled]="paginationData().currentPage === paginationData().totalPages" (click)="nextPage()"
+                title="Next Page" aria-label="Next page">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+    }
+</div>

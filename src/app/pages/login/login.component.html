@@ -1,0 +1,69 @@
+<div class="login-container">
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+    <h2>Login</h2>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        class="form-control"
+        [class.is-invalid]="
+          loginForm.get('email')?.invalid && loginForm.get('email')?.touched
+        "
+        placeholder="Enter your email"
+      />
+      @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+      <div class="invalid-feedback">
+        @if (loginForm.get('email')?.errors?.['required']) {
+        <small>Email is required</small>
+        } @if (loginForm.get('email')?.errors?.['email']) {
+        <small>Please enter a valid email</small>
+        }
+      </div>
+      }
+    </div>
+
+    <div class="form-group position-relative">
+      <label for="password">Password</label>
+      <input
+        [type]="showPassword ? 'text' : 'password'"
+        id="password"
+        formControlName="password"
+        class="form-control"
+        [class.is-invalid]="
+          loginForm.get('password')?.invalid &&
+          loginForm.get('password')?.touched
+        "
+        placeholder="Enter your password"
+      />
+      <span 
+        class="password-toggle-icon position-absolute"
+        (click)="togglePasswordVisibility()"
+        style="right: 10px; top: 38px; cursor: pointer;"
+      >
+        <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+      </span>
+      @if (loginForm.get('password')?.invalid &&
+      loginForm.get('password')?.touched) {
+      <div class="invalid-feedback">
+        @if (loginForm.get('password')?.errors?.['required']) {
+        <small>Password is required</small>
+        }
+      </div>
+      }
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="loginForm.invalid || isLoading"
+    >
+      @if (isLoading) {
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      {{ isLoading ? "Signing in..." : "Sign In" }}
+    </button>
+  </form>
+</div>

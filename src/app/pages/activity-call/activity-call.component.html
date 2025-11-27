@@ -1,0 +1,350 @@
+<!-- Other sections (navbar, header, controls, etc.) remain unchanged -->
+<app-navbar></app-navbar>
+<div class="activity-call-container">
+    <div class="header">
+        <div class="back-button-container">
+            <button type="button" class="btn-back" (click)="goBack()" aria-label="Go back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </button>
+        </div>
+        <div class="title-section">
+            <h1>Activity Call Management</h1>
+            <p class="subtitle">Manage and organize your activity calls</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="left-controls">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search" [(ngModel)]="searchQuery" placeholder="Search activity calls..."
+                        class="search-input" aria-label="Search activity calls" />
+                    @if (searchQuery()) {
+                    <button type="button" class="clear-search" (click)="searchQuery.set('')" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="right-controls">
+            <button type="button" class="btn-add" (click)="showForm()" [disabled]="isLoading()"
+                aria-label="Add new activity call">
+                <i class="fas fa-plus"></i>
+                <span>Add Activity Call</span>
+            </button>
+        </div>
+    </div>
+
+    <app-activity-call-list 
+  [activityCalls]="activityCalls()" 
+  [activityTypes]="activityTypes()"
+  [companies]="companies()" 
+  [companyList]="companyList()" 
+  [systems]="systems()" 
+  [users]="users()"
+  [searchQuery]="searchQuery()" 
+  [isLoading]="isLoading()" 
+  [showActions]="true"
+  [showViewAction]="false"
+  [showEditAction]="true"
+  [showDeleteAction]="true"
+  (editCall)="onEdit($event)"
+  (deleteCall)="onDelete($event)">
+</app-activity-call-list>
+
+
+    @if (isFormVisible()) {
+    <div class="modal-overlay" (click)="hideForm()">
+        <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+            aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">
+                    <i class="fas fa-phone modal-icon"></i>
+                    <h2>{{ editingCall() ? 'Edit Activity Call' : 'Add New Activity Call' }}</h2>
+                </div>
+                <button type="button" class="btn-close" (click)="hideForm()" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-content flex lg:flex-row flex-col gap-6">
+                    <!-- Form Section -->
+                    <div class="form-section flex-1">
+                        <form [formGroup]="activityCallForm" (ngSubmit)="onSubmit()">
+                            <!-- Company and Related Fields -->
+                            <div class="form-group grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="companyID">
+                                        <i class="fas fa-building label-icon"></i>
+                                        Company *
+                                    </label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" id="companyID" formControlName="companySearch"
+                                            [class.input-invalid]="activityCallForm.get('companyID')?.touched && activityCallForm.get('companyID')?.errors"
+                                            class="form-input flex-1" placeholder="Type to search company..."
+                                            aria-required="true" (input)="filterCompanies($event)"
+                                            [attr.list]="'companyDatalist'" />
+                                        <!-- <button type="button" class="btn-add-type" (click)="showCompanyForm()"
+                                            aria-label="Add new company">
+                                            <i class="fas fa-plus"></i>
+                                        </button> -->
+                                    </div>
+                                    <datalist id="companyDatalist">
+                                        @for (company of filteredCompanies(); track company.id) {
+                                        <option [value]="company.companyName" [attr.data-id]="company.id"></option>
+                                        }
+                                    </datalist>
+                                    @if (activityCallForm.get('companyID')?.touched && activityCallForm.get('companyID')?.errors) {
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Company is required
+                                    </div>
+                                    }
+                                </div>
+                                <div>
+                                    <label for="systemUsingID">
+                                        <i class="fas fa-cogs label-icon"></i>
+                                        System Type *
+                                    </label>
+                                    <input type="text" id="systemUsingID" formControlName="systemUsingName"
+                                        class="form-input" readonly placeholder="System type"
+                                        aria-required="true"
+                                        [class.input-invalid]="activityCallForm.get('systemUsingID')?.touched && activityCallForm.get('systemUsingID')?.errors" />
+                                    @if (activityCallForm.get('systemUsingID')?.touched &&
+                                    activityCallForm.get('systemUsingID')?.errors) {
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        System type is required
+                                    </div>
+                                    }
+                                </div>
+                                <div>
+                                    <label for="telephone">
+                                        <i class="fas fa-phone label-icon"></i>
+                                        Telephone
+                                    </label>
+                                    <input type="text" id="telephone" formControlName="telephone"
+                                        class="form-input" readonly placeholder="Telephone number" />
+                                </div>
+                                <div>
+                                    <label for="contactPerson">
+                                        <i class="fas fa-user label-icon"></i>
+                                        Contact Person
+                                    </label>
+                                    <input type="text" id="contactPerson" formControlName="contactPerson"
+                                        class="form-input" readonly placeholder="Contact person name" />
+                                </div>
+                                <div>
+                                    <label for="email">
+                                        <i class="fas fa-envelope label-icon"></i>
+                                        Email
+                                    </label>
+                                    <input type="text" id="email" formControlName="email" class="form-input"
+                                        readonly placeholder="Company email" />
+                                </div>
+                            </div>
+
+                            <!-- Call Date and Activity Type -->
+                            <div class="form-group grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <label for="callDate">
+                                        <i class="fas fa-calendar label-icon"></i>
+                                        Call Date *
+                                    </label>
+                                    <input type="date" id="callDate" formControlName="callDate"
+                                        [max]="maxDate"
+                                        [class.input-invalid]="activityCallForm.get('callDate')?.touched && activityCallForm.get('callDate')?.errors"
+                                        class="form-input" aria-required="true" />
+                                    @if (activityCallForm.get('callDate')?.touched && activityCallForm.get('callDate')?.errors) {
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Call date is required
+                                    </div>
+                                    }
+                                </div>
+                                <div>
+                                    <label for="typeID">
+                                        <i class="fas fa-list label-icon"></i>
+                                        Activity Type *
+                                    </label>
+                                    <select id="typeID" formControlName="typeID"
+                                        [class.input-invalid]="activityCallForm.get('typeID')?.touched && activityCallForm.get('typeID')?.errors"
+                                        class="form-input" aria-required="true">
+                                        <option value="">Select Activity Type</option>
+                                        @for (type of activityTypeList(); track type.id) {
+                                        <option [value]="type.id">{{ type.name }} {{ type.description ? '(' + type.description +
+                                            ')' : '' }}</option>
+                                        }
+                                    </select>
+                                    @if (activityCallForm.get('typeID')?.touched && activityCallForm.get('typeID')?.errors) {
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Activity type is required
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="form-group mt-4">
+                                <label for="notes">
+                                    <i class="fas fa-sticky-note label-icon"></i>
+                                    Notes
+                                </label>
+                                <textarea id="notes" formControlName="notes" class="form-textarea"
+                                    rows="3" placeholder="Enter notes"></textarea>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="form-actions mt-6">
+                                <button type="button" class="btn-cancel" (click)="hideForm()"
+                                    aria-label="Cancel">
+                                    <i class="fas fa-times"></i>
+                                    <span>Cancel</span>
+                                </button>
+                                <button type="submit" class="btn-save"
+                                    [disabled]="activityCallForm.invalid"
+                                    [attr.aria-label]="editingCall() ? 'Update activity call' : 'Create activity call'">
+                                    <i class="fas fa-{{ editingCall() ? 'edit' : 'plus' }}"></i>
+                                    <span>{{ editingCall() ? 'Update' : 'Create' }}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Call History Section -->
+                    @if (activityCallForm.get('companyID')?.value) {
+                    <div class="call-history-section w-full lg:w-[20rem]">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">
+                            Call History for {{ companies()[activityCallForm.get('companyID')?.value] }}
+                        </h3>
+                        <div class="call-history max-h-[30rem] overflow-y-auto pr-2">
+                            @if (companyCallHistory().length > 0) {
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+                                @for (call of companyCallHistory(); track call.id) {
+                                <div class="p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300 border border-gray-100">
+                                    <div class="text-gray-700">
+                                        <p><strong>Activity Type:</strong> {{ activityTypes()[call.typeID!] || 'N/A' }}</p>
+                                        <p><strong>Notes:</strong> {{ call.notes || 'N/A' }}</p>
+                                    </div>
+                                    <div class="text-sm text-gray-500 mt-2">
+                                        <i class="fas fa-clock mr-1 text-blue-500"></i> {{ call.callDate | date:'dd/MM/yyyy' }}
+                                    </div>
+                                </div>
+                                }
+                            </div>
+                            } @else {
+                            <p class="text-gray-500 italic">No previous calls found for this company.</p>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Company Modal -->
+    <!-- @if (isCompanyFormVisible()) {
+    <div class="modal-overlay" (click)="hideCompanyForm()">
+        <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+            aria-labelledby="company-modal-title">
+            <div class="modal-header">
+                <div class="modal-title" id="company-modal-title">
+                    <i class="fas fa-building modal-icon"></i>
+                    <h2>Add New Company</h2>
+                </div>
+                <button type="button" class="btn-close" (click)="hideCompanyForm()" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form [formGroup]="companyForm" (ngSubmit)="onCompanySubmit()">
+                    <div class="form-group">
+                        <label for="companyName">
+                            <i class="fas fa-building label-icon"></i>
+                            Company Name *
+                        </label>
+                        <input type="text" id="companyName" formControlName="companyName" class="form-input"
+                            placeholder="Enter company name" aria-required="true"
+                            [class.input-invalid]="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors" />
+                        @if (companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors) {
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Company name is required
+                        </div>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="companyAddress">
+                            <i class="fas fa-map-marker-alt label-icon"></i>
+                            Company Address
+                        </label>
+                        <textarea id="companyAddress" formControlName="companyAddress" class="form-textarea"
+                            placeholder="Enter company address (optional)" rows="3"
+                            [class.input-invalid]="companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid"></textarea>
+                        @if (companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid) {
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Address cannot exceed 500 characters
+                        </div>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="companyTelephone">
+                            <i class="fas fa-phone label-icon"></i>
+                            Telephone
+                        </label>
+                        <input type="text" id="companyTelephone" formControlName="companyTelephone" class="form-input"
+                            placeholder="Enter telephone number (optional)"
+                            [class.input-invalid]="companyForm.get('companyTelephone')?.touched && companyForm.get('companyTelephone')?.invalid" />
+                        @if (companyForm.get('companyTelephone')?.touched &&
+                        companyForm.get('companyTelephone')?.invalid) {
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Telephone cannot exceed 50 characters
+                        </div>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactPerson">
+                            <i class="fas fa-user label-icon"></i>
+                            Contact Person
+                        </label>
+                        <input type="text" id="contactPerson" formControlName="contactPerson" class="form-input"
+                            placeholder="Enter contact person name (optional)"
+                            [class.input-invalid]="companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid" />
+                        @if (companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid) {
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Contact person cannot exceed 100 characters
+                        </div>
+                        }
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" (click)="hideCompanyForm()" aria-label="Cancel">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+                        <button type="submit" class="btn-save" [disabled]="companyForm.invalid"
+                            aria-label="Create company">
+                            <i class="fas fa-plus"></i>
+                            <span>Create</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    } -->

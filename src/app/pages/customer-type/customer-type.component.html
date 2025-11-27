@@ -1,0 +1,108 @@
+<app-navbar></app-navbar>
+<div class="customer-type-container">
+  <div class="header">
+    <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>Customer Type Management</h1>
+      <p class="subtitle">Manage and organize your customer types</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="search"
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            placeholder="Search customer types..."
+            class="search-input"
+          />
+          <button type="button" class="clear-search" (click)="searchQuery = ''; onSearch()" *ngIf="searchQuery">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button 
+        type="button" 
+        class="btn-add" 
+        (click)="showForm()" 
+        [disabled]="isLoading()"
+      >
+        <i class="fas fa-plus"></i>
+        <span>Add Customer Type</span>
+      </button>
+    </div>
+  </div>
+
+  <app-customer-type-list
+    [customerTypes]="paginatedCustomerTypes()"
+    [loading]="isLoading()"
+    [paginationData]="paginationData()"
+    [sortData]="sortData()"
+    (editCustomerType)="onEditCustomerType($event)"
+    (deleteCustomerType)="onDeleteCustomerType($event)"
+    (sortChanged)="onSortChanged($event)"
+    (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)"
+  ></app-customer-type-list>
+
+  <div class="modal-overlay" (click)="hideForm()" *ngIf="isFormVisible()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fas fa-tag modal-icon"></i>
+          <h2>{{ editingCustomerType() ? 'Edit Customer Type' : 'Add New Customer Type' }}</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="hideForm()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="customerTypeForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <label for="name">
+              <i class="fas fa-tag label-icon"></i>
+              Customer Type Name *
+            </label>
+            <input
+              type="text"
+              id="name"
+              formControlName="name"
+              [class.input-invalid]="customerTypeForm.get('name')?.touched && customerTypeForm.get('name')?.errors"
+              placeholder="Enter customer type name"
+              class="form-input"
+            />
+            <div class="error-message" *ngIf="customerTypeForm.get('name')?.touched && customerTypeForm.get('name')?.errors">
+              <i class="fas fa-exclamation-circle"></i>
+              Customer type name is required
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="hideForm()">
+              <i class="fas fa-times"></i>
+              <span>Cancel</span>
+            </button>
+            <button type="submit" class="btn-save" [disabled]="customerTypeForm.invalid">
+              <i class="fas fa-{{ editingCustomerType() ? 'edit' : 'plus' }}"></i>
+              <span>{{ editingCustomerType() ? 'Update' : 'Create' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

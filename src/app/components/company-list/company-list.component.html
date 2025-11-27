@@ -1,0 +1,173 @@
+<div class="company-list-container">
+  @if (loading) {
+    <div class="loading-state">
+      <div class="loading-content">
+        <i class="fas fa-spinner fa-spin loading-icon"></i>
+        <p>Loading companies...</p>
+      </div>
+    </div>
+  } @else if (companies.length === 0) {
+    <div class="empty-state">
+      <div class="empty-content">
+        <i class="fas fa-building empty-icon"></i>
+        <h3>No Companies Found</h3>
+        <p>Create your first company to get started!</p>
+      </div>
+    </div>
+  } @else {
+    <div class="table-container">
+      <table class="table" role="grid">
+        <thead>
+          <tr>
+            <th class="index-header" scope="col">#</th>
+            <th class="sortable name-header" (click)="sortBy('companyName')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('companyName')">
+              Name
+              <i class="fas sort-icon" [ngClass]="getSortIcon('companyName')"></i>
+            </th>
+            <!-- <th class="sortable address-header" (click)="sortBy('companyAddress')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('companyAddress')">
+              Address
+              <i class="fas sort-icon" [ngClass]="getSortIcon('companyAddress')"></i>
+            </th> -->
+            <th class="sortable telephone-header" (click)="sortBy('companyTelephone')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('companyTelephone')">
+              Phone
+              <i class="fas sort-icon" [ngClass]="getSortIcon('companyTelephone')"></i>
+            </th>
+            <th class="sortable contact-header" (click)="sortBy('contactPerson')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('contactPerson')">
+              Contact
+              <i class="fas sort-icon" [ngClass]="getSortIcon('contactPerson')"></i>
+            </th>
+            <th class="sortable email-header" (click)="sortBy('email')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('email')">
+              Email
+              <i class="fas sort-icon" [ngClass]="getSortIcon('email')"></i>
+            </th>
+            <th class="sortable system-header" (click)="sortBy('systemUsingID')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('systemUsingID')">
+              System
+              <i class="fas sort-icon" [ngClass]="getSortIcon('systemUsingID')"></i>
+            </th>
+            <th class="sortable customer-type-header" (click)="sortBy('customerType')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('customerTypeID')">
+              Customer Type
+              <i class="fas sort-icon" [ngClass]="getSortIcon('customerType')"></i>
+            </th>
+            <th class="sortable state-header" (click)="sortBy('state')" scope="col" role="columnheader" [attr.aria-sort]="getAriaSort('areaID')">
+              Area
+              <i class="fas sort-icon" [ngClass]="getSortIcon('state')"></i>
+            </th>
+            <th class="actions-header" scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (company of companies; track company.id; let i = $index) {
+            <tr class="table-row">
+              <td class="index-cell">
+                <span class="index-badge">{{ getRowNumber(i) }}</span>
+              </td>
+              <!-- <td class="index-cell">{{ getRowNumber(i) }}</td> -->
+              <td class="name-cell">
+                <div class="company-name">
+                  <span class="name-text">{{ company.companyName || 'Unnamed' }}</span>
+                </div>
+              </td>
+           
+              <td class="telephone-cell">{{ company.companyTelephone || '-' }}</td>
+              <td class="contact-cell">{{ company.contactPerson || '-' }}</td>
+              <td class="email-cell">{{ company.email || '-' }}</td>
+              <td class="system-cell">{{ getSystemName(company.systemUsingID != null ? company.systemUsingID : undefined) || '-' }}</td>
+              <td class="customer-type-cell">{{ getCustomerTypeName(company.customerTypeID != null ? +company.customerTypeID : null) || '-' }}</td>
+              <td class="state-cell">
+                <div class="state-content">
+                  <span class="state-text">{{ getAreaState(company.areaID != null ? +company.areaID : null) || '-' }}</span>
+                </div>
+              </td>
+              <td class="actions-cell">
+                <div class="action-buttons">
+                  <button 
+                    class="btn-action btn-edit" 
+                    (click)="onEdit(company)" 
+                    title="Edit Company"
+                    aria-label="Edit company"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button 
+                    *ngIf="isAdmin()"
+                    class="btn-action btn-delete" 
+                    (click)="onDelete(company)" 
+                    title="Delete Company"
+                    aria-label="Delete company"
+                  >
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrapper">
+      <div class="pagination-info">
+        <div class="items-info">
+          <i class="fas fa-list-ul"></i>
+          <span>
+            Showing {{ getRowNumber(0) }}-{{ getRowNumber(companies.length - 1) }} 
+            of {{ paginationData.totalItems }} items
+          </span>
+        </div>
+        <div class="page-size-selector">
+          <label for="pageSize">Items per page:</label>
+          <select 
+            id="pageSize" 
+            [value]="paginationData.pageSize"
+            (change)="onPageSizeChange(+$any($event.target).value)"
+            aria-label="Select items per page"
+          >
+            <option value="5">5</option>
+            <option value="8">8</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pagination-controls">
+        <button 
+          class="btn-pagination btn-prev" 
+          [disabled]="paginationData.currentPage === 1" 
+          (click)="previousPage()"
+          title="Previous Page"
+          aria-label="Previous page"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <div class="page-numbers">
+          @for (page of getPageNumbers(); track page) {
+            <button
+              class="btn-page"
+              [class.active]="page === paginationData.currentPage"
+              [class.ellipsis]="page === '...'"
+              (click)="goToPage(page)"
+              [disabled]="page === '...'"
+              [attr.aria-label]="page === '...' ? null : 'Go to page ' + page"
+              [attr.aria-current]="page === paginationData.currentPage ? 'page' : null"
+            >
+              {{ page }}
+            </button>
+          }
+        </div>
+
+        <button 
+          class="btn-pagination btn-next" 
+          [disabled]="paginationData.currentPage === paginationData.totalPages" 
+          (click)="nextPage()"
+          title="Next Page"
+          aria-label="Next page"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  }
+</div>

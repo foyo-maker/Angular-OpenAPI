@@ -1,0 +1,136 @@
+<app-navbar></app-navbar>
+<div class="activity-type-container">
+  <div class="header">
+     <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>Activity Type Management</h1>
+      <p class="subtitle">Manage and organize your activity types</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="search"
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            placeholder="Search activity types..."
+            class="search-input"
+          />
+          @if (searchQuery) {
+            <button type="button" class="clear-search" (click)="searchQuery = ''; onSearch()">
+              <i class="fas fa-times"></i>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button 
+        type="button" 
+        class="btn-add" 
+        (click)="showForm()" 
+        [disabled]="isLoading()"
+      >
+        <i class="fas fa-plus"></i>
+        <span>Add Activity Type</span>
+      </button>
+    </div>
+  </div>
+
+  <app-activity-type-list
+    [activityTypes]="paginatedActivityTypes()"
+    [loading]="isLoading()"
+    [paginationData]="paginationData()"
+    [sortData]="sortData()"
+    (editActivityType)="onEditActivityType($event)"
+    (deleteActivityType)="onDeleteActivityType($event)"
+    (sortChanged)="onSortChanged($event)"
+    (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)"
+  ></app-activity-type-list>
+
+  <!-- Modal Popup Form -->
+  @if (isFormVisible()) {
+    <div class="modal-overlay" (click)="hideForm()">
+      <div class="modal-container" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fas fa-tag modal-icon"></i>
+            <h2>{{ editingActivityType() ? 'Edit Activity Type' : 'Add New Activity Type' }}</h2>
+          </div>
+          <button type="button" class="btn-close" (click)="hideForm()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form [formGroup]="activityTypeForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label for="name">
+                <i class="fas fa-tag label-icon"></i>
+                Activity Type Name *
+              </label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                [class.input-invalid]="activityTypeForm.get('name')?.touched && activityTypeForm.get('name')?.errors"
+                placeholder="Enter activity type name"
+                class="form-input"
+              />
+              @if (activityTypeForm.get('name')?.touched && activityTypeForm.get('name')?.errors) {
+                <div class="error-message">
+                  <i class="fas fa-exclamation-circle"></i>
+                  Activity type name is required
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="description">
+                <i class="fas fa-align-left label-icon"></i>
+                Description *
+              </label>
+              <textarea
+                id="description"
+                formControlName="description"
+                [class.input-invalid]="activityTypeForm.get('description')?.touched && activityTypeForm.get('description')?.errors"
+                placeholder="Enter activity type description"
+                class="form-textarea"
+                rows="4"
+              ></textarea>
+              @if (activityTypeForm.get('description')?.touched && activityTypeForm.get('description')?.errors) {
+                <div class="error-message">
+                  <i class="fas fa-exclamation-circle"></i>
+                  Activity type description is required
+                </div>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-cancel" (click)="hideForm()">
+                <i class="fas fa-times"></i>
+                <span>Cancel</span>
+              </button>
+              <button type="submit" class="btn-save" [disabled]="activityTypeForm.invalid">
+                <i class="fas fa-{{ editingActivityType() ? 'edit' : 'plus' }}"></i>
+                <span>{{ editingActivityType() ? 'Update' : 'Create' }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

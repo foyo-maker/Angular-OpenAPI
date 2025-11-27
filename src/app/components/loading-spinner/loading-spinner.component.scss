@@ -1,0 +1,29 @@
+.loading-container {
+  @apply flex flex-col items-center justify-center py-16; /* Updated to match .activity-type-list */
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); /* Added to match .activity-type-list */
+  @apply rounded-2xl shadow-xl; /* Added for consistency */
+  min-height: 200px;
+}
+
+.spinner {
+  @apply w-10 h-10; /* Adjusted size to match .activity-type-list */
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #2a9e31; /* Updated to match .activity-type-list */
+  @apply rounded-full;
+  animation: spin 1s linear infinite;
+  @apply mb-4; /* Adjusted to match .activity-type-list */
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+p {
+  @apply m-0 text-gray-600 text-lg font-medium; /* Updated to match .activity-type-list */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}

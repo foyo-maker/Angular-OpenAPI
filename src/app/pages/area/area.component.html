@@ -1,0 +1,108 @@
+<app-navbar></app-navbar>
+<div class="area-container">
+  <div class="header">
+    <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>Area Management</h1>
+      <p class="subtitle">Manage and organize your areas</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="search"
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            placeholder="Search areas..."
+            class="search-input"
+          />
+          <button type="button" class="clear-search" (click)="searchQuery = ''; onSearch()" *ngIf="searchQuery">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button 
+        type="button" 
+        class="btn-add" 
+        (click)="showForm()" 
+        [disabled]="isLoading()"
+      >
+        <i class="fas fa-plus"></i>
+        <span>Add Area</span>
+      </button>
+    </div>
+  </div>
+
+  <app-area-list
+    [areas]="paginatedAreas()"
+    [loading]="isLoading()"
+    [paginationData]="paginationData()"
+    [sortData]="sortData()"
+    (editArea)="onEditArea($event)"
+    (deleteArea)="onDeleteArea($event)"
+    (sortChanged)="onSortChanged($event)"
+    (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)"
+  ></app-area-list>
+
+  <div class="modal-overlay" (click)="hideForm()" *ngIf="isFormVisible()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fas fa-tag modal-icon"></i>
+          <h2>{{ editingArea() ? 'Edit Area' : 'Add New Area' }}</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="hideForm()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="areaForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <label for="state">
+              <i class="fas fa-tag label-icon"></i>
+              Area *
+            </label>
+            <input
+              type="text"
+              id="state"
+              formControlName="state"
+              [class.input-invalid]="areaForm.get('state')?.touched && areaForm.get('state')?.errors"
+              placeholder="Enter area state"
+              class="form-input"
+            />
+            <div class="error-message" *ngIf="areaForm.get('state')?.touched && areaForm.get('state')?.errors">
+              <i class="fas fa-exclamation-circle"></i>
+              Area state is required
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="hideForm()">
+              <i class="fas fa-times"></i>
+              <span>Cancel</span>
+            </button>
+            <button type="submit" class="btn-save" [disabled]="areaForm.invalid">
+              <i class="fas fa-{{ editingArea() ? 'edit' : 'plus' }}"></i>
+              <span>{{ editingArea() ? 'Update' : 'Create' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

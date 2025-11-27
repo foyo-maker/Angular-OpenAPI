@@ -1,0 +1,350 @@
+<app-navbar></app-navbar>
+<div class="company-container">
+  <div class="header">
+    <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()" aria-label="Go back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>Company Management</h1>
+      <p class="subtitle">Manage and organize your companies</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="search" [(ngModel)]="searchQuery" (input)="onSearch()"
+            placeholder="Search companies..." class="search-input" aria-label="Search companies" />
+          @if (searchQuery) {
+          <button type="button" class="clear-search" (click)="searchQuery = ''; onSearch()" aria-label="Clear search">
+            <i class="fas fa-times"></i>
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button type="button" class="btn-add" (click)="showForm()" [disabled]="isLoading()" aria-label="Add new company">
+        <i class="fas fa-plus"></i>
+        <span>Add Company</span>
+      </button>
+    </div>
+  </div>
+
+  <app-company-list [companies]="paginatedCompanies()" [loading]="isLoading()" [paginationData]="paginationData()"
+    [sortData]="sortData()" (editCompany)="onEditCompany($event)" (deleteCompany)="onDeleteCompany($event)"
+    (sortChanged)="onSortChanged($event)" (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)"></app-company-list>
+
+  @if (isFormVisible()) {
+  <div class="modal-overlay" (click)="hideForm()">
+    <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">
+          <i class="fas fa-building modal-icon"></i>
+          <h2>{{ editingCompany() ? 'Edit Company' : 'Add New Company' }}</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="hideForm()" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+          <div class="form-row">
+            <!-- Company Name Field with Suggestions -->
+            <div class="form-group">
+              <label for="companyName">
+                <i class="fas fa-building label-icon"></i>
+                Company Name *
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="companyName" formControlName="companyName"
+                  [class.input-invalid]="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors"
+                  placeholder="Enter company name" class="form-input" aria-required="true" autocomplete="off"
+                  (focus)="onInputFocus('companyName')" (blur)="onInputBlur()" />
+
+                <!-- Auto-suggestions dropdown -->
+                @if (showSuggestions() && currentSuggestionField() === 'companyName' && companySuggestions().length > 0) {
+                <div class="suggestion-container">
+                  @for (suggestion of companySuggestions(); track suggestion.company.id) {
+                  <div class="suggestion-item" (click)="onSuggestionClick(suggestion)">
+                    <div class="suggestion-header">
+                      <div class="suggestion-company-name">{{ suggestion.company.companyName || 'Unnamed Company' }}</div>
+                      <span class="suggestion-matched-field">{{ suggestion.matchedField | titlecase }}</span>
+                    </div>
+                    <div class="suggestion-details">
+                      @if (suggestion.company.companyAddress) {
+                      <div class="suggestion-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ suggestion.company.companyAddress }}</span>
+                      </div>
+                      }
+                      @if (suggestion.company.companyTelephone) {
+                      <div class="suggestion-detail">
+                        <i class="fas fa-phone"></i>
+                        <span>{{ suggestion.company.companyTelephone }}</span>
+                      </div>
+                      }
+                      @if (suggestion.company.contactPerson) {
+                      <div class="suggestion-detail">
+                        <i class="fas fa-user"></i>
+                        <span>{{ suggestion.company.contactPerson }}</span>
+                      </div>
+                      }
+                      @if (suggestion.company.email) {
+                      <div class="suggestion-detail">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ suggestion.company.email }}</span>
+                      </div>
+                      }
+                    </div>
+                    <div class="suggestion-matched-highlight">
+                      Matched: <span class="suggestion-matched-value">{{ suggestion.matchedValue }}</span>
+                    </div>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              @if (companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors) {
+              <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                Company name is required
+              </div>
+              }
+            </div>
+
+            <!-- Company Address Field with Suggestions -->
+            <div class="form-group">
+              <label for="companyAddress">
+                <i class="fas fa-map-marker-alt label-icon"></i>
+                Company Address
+              </label>
+              <div class="input-wrapper">
+                <textarea id="companyAddress" formControlName="companyAddress" class="form-textarea" rows="3"
+                  placeholder="Enter company address"
+                  [class.input-invalid]="companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid"
+                  (focus)="onInputFocus('companyAddress')" (blur)="onInputBlur()"></textarea>
+
+                <!-- Auto-suggestions dropdown for address -->
+                @if (showSuggestions() && currentSuggestionField() === 'companyAddress' && companySuggestions().length > 0) {
+                <div class="suggestion-container">
+                  @for (suggestion of companySuggestions(); track suggestion.company.id) {
+                  <div class="suggestion-item" (click)="onSuggestionClick(suggestion)">
+                    <div class="suggestion-header">
+                      <div class="suggestion-company-name">{{ suggestion.company.companyName || 'Unnamed Company' }}</div>
+                      <span class="suggestion-matched-field">{{ suggestion.matchedField | titlecase }}</span>
+                    </div>
+                    <div class="suggestion-matched-highlight">
+                      Matched: <span class="suggestion-matched-value">{{ suggestion.matchedValue }}</span>
+                    </div>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              @if (companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid) {
+              <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                Address cannot exceed 500 characters
+              </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Company Telephone Field with Suggestions -->
+            <div class="form-group">
+              <label for="companyTelephone">
+                <i class="fas fa-phone label-icon"></i>
+                Telephone
+              </label>
+              <div class="input-wrapper">
+                <input type="tel" id="companyTelephone" formControlName="companyTelephone" class="form-input"
+                  placeholder="Enter telephone number"
+                  [class.input-invalid]="companyForm.get('companyTelephone')?.touched && companyForm.get('companyTelephone')?.invalid"
+                  (focus)="onInputFocus('companyTelephone')" (blur)="onInputBlur()" />
+
+                <!-- Auto-suggestions dropdown for telephone -->
+                @if (showSuggestions() && currentSuggestionField() === 'companyTelephone' && companySuggestions().length > 0) {
+                <div class="suggestion-container">
+                  @for (suggestion of companySuggestions(); track suggestion.company.id) {
+                  <div class="suggestion-item" (click)="onSuggestionClick(suggestion)">
+                    <div class="suggestion-header">
+                      <div class="suggestion-company-name">{{ suggestion.company.companyName || 'Unnamed Company' }}</div>
+                      <span class="suggestion-matched-field">{{ suggestion.matchedField | titlecase }}</span>
+                    </div>
+                    <div class="suggestion-matched-highlight">
+                      Matched: <span class="suggestion-matched-value">{{ suggestion.matchedValue }}</span>
+                    </div>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              @if (companyForm.get('companyTelephone')?.touched && companyForm.get('companyTelephone')?.invalid) {
+              <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span *ngIf="companyForm.get('companyTelephone')?.errors?.['pattern']">
+                  Telephone must be 7-20 digits, no other characters allowed.
+                </span>
+                <span *ngIf="companyForm.get('companyTelephone')?.errors?.['maxlength']">
+                  Telephone must be 7-20 digits, no other characters allowed.
+                </span>
+              </div>
+              }
+            </div>
+
+            <!-- Contact Person Field with Suggestions -->
+            <div class="form-group">
+              <label for="contactPerson">
+                <i class="fas fa-user label-icon"></i>
+                Contact Person
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="contactPerson" formControlName="contactPerson" class="form-input"
+                  placeholder="Enter contact person name"
+                  [class.input-invalid]="companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid"
+                  (focus)="onInputFocus('contactPerson')" (blur)="onInputBlur()" />
+
+                <!-- Auto-suggestions dropdown for contact person -->
+                @if (showSuggestions() && currentSuggestionField() === 'contactPerson' && companySuggestions().length > 0) {
+                <div class="suggestion-container">
+                  @for (suggestion of companySuggestions(); track suggestion.company.id) {
+                  <div class="suggestion-item" (click)="onSuggestionClick(suggestion)">
+                    <div class="suggestion-header">
+                      <div class="suggestion-company-name">{{ suggestion.company.companyName || 'Unnamed Company' }}</div>
+                      <span class="suggestion-matched-field">{{ suggestion.matchedField | titlecase }}</span>
+                    </div>
+                    <div class="suggestion-matched-highlight">
+                      Matched: <span class="suggestion-matched-value">{{ suggestion.matchedValue }}</span>
+                    </div>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              @if (companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid) {
+              <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                Contact person cannot exceed 100 characters
+              </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Email Field with Suggestions -->
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope label-icon"></i>
+                Email
+              </label>
+              <div class="input-wrapper">
+                <input type="email" id="email" formControlName="email"
+                  [class.input-invalid]="companyForm.get('email')?.touched && companyForm.get('email')?.errors"
+                  placeholder="Enter company email" class="form-input" (focus)="onInputFocus('email')"
+                  (blur)="onInputBlur()" />
+
+                <!-- Auto-suggestions dropdown for email -->
+                @if (showSuggestions() && currentSuggestionField() === 'email' && companySuggestions().length > 0) {
+                <div class="suggestion-container">
+                  @for (suggestion of companySuggestions(); track suggestion.company.id) {
+                  <div class="suggestion-item" (click)="onSuggestionClick(suggestion)">
+                    <div class="suggestion-header">
+                      <div class="suggestion-company-name">{{ suggestion.company.companyName || 'Unnamed Company' }}</div>
+                      <span class="suggestion-matched-field">{{ suggestion.matchedField | titlecase }}</span>
+                    </div>
+                    <div class="suggestion-matched-highlight">
+                      Matched: <span class="suggestion-matched-value">{{ suggestion.matchedValue }}</span>
+                    </div>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              @if (companyForm.get('email')?.touched && companyForm.get('email')?.errors) {
+              <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span *ngIf="companyForm.get('email')?.errors?.['email']">
+                  Please enter a valid email address.
+                </span>
+                <span *ngIf="companyForm.get('email')?.errors?.['maxlength']">
+                  Email cannot exceed 100 characters.
+                </span>
+              </div>
+              }
+            </div>
+
+            <!-- System Type Field -->
+            <div class="form-group">
+              <label for="systemUsingId">
+                <i class="fas fa-cogs label-icon"></i>
+                System Type
+              </label>
+              <select id="systemUsingId" formControlName="systemUsingId" class="form-select"
+                aria-label="Select system type">
+                <option value="">Select a system type</option>
+                @for (system of systemTypes(); track system.id) {
+                <option [value]="system.id">{{ system.systemUsingName || 'Unnamed' }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Customer Type Field -->
+            <div class="form-group">
+              <label for="customerTypeId">
+                <i class="fas fa-tag label-icon"></i>
+                Customer Type
+              </label>
+              <select id="customerTypeId" formControlName="customerTypeId" class="form-select"
+                aria-label="Select customer type">
+                <option value="">Select a customer type</option>
+                @for (customerType of customerTypes(); track customerType.id) {
+                <option [value]="customerType.id">{{ customerType.name || 'Unnamed' }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Area Field -->
+            <div class="form-group">
+              <label for="areaId">
+                <i class="fas fa-map label-icon"></i>
+                Area
+              </label>
+              <select id="areaId" formControlName="areaId" class="form-select" aria-label="Select area">
+                <option value="">Select an area</option>
+                @for (area of areas(); track area.id) {
+                <option [value]="area.id">{{ area.state || 'Unnamed' }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="hideForm()" aria-label="Cancel">
+              <i class="fas fa-times"></i>
+              <span>Cancel</span>
+            </button>
+            <button type="submit" class="btn-save" [disabled]="companyForm.invalid"
+              [attr.aria-label]="editingCompany() ? 'Update company' : 'Create company'">
+              <i class="fas fa-{{ editingCompany() ? 'edit' : 'plus' }}"></i>
+              <span>{{ editingCompany() ? 'Update' : 'Create' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  }
+</div>

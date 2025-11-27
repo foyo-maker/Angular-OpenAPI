@@ -1,0 +1,238 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  <div class="header">
+    <div class="welcome-section">
+      <h1>Welcome, {{ authService.currentUser()?.name || 'User' }}</h1>
+      <p class="subtitle">Activity Call Report Dashboard</p>
+    </div>
+    <div class="filter-section">
+      <label *ngIf="isAdmin()" for="userFilter">
+        <i class="fas fa-user"></i>
+        Filter by User
+      </label>
+      <select *ngIf="isAdmin()" id="userFilter" (change)="onUserChange($event)" class="form-input">
+        <option value="">All Users</option>
+        @for (user of users(); track user.id) {
+        <option [value]="user.id">{{ user.name ?? 'Unknown' }}</option>
+        }
+      </select>
+
+      <label for="startDate" class="ml-4">
+        <i class="fas fa-calendar-alt"></i>
+        Start Date
+      </label>
+      <input id="startDate" type="date" [(ngModel)]="startDate" (change)="onDateChange()" class="form-input" />
+
+      <label for="endDate" class="ml-4">
+        <i class="fas fa-calendar-alt"></i>
+        End Date
+      </label>
+      <input id="endDate" type="date" [(ngModel)]="endDate" (change)="onDateChange()" class="form-input" />
+
+      <div class="dashboard-actions">
+        <button *ngIf="isAdmin()" (click)="showExportModal()" class="btn-export" aria-label="Export Activity Calls">
+          <i class="fas fa-file-export"></i>
+          <span>Export</span>
+        </button>
+        @if (!isGenerating()) {
+          <button *ngIf="!isAdmin()" (click)="generateDailyReport()" class="btn-generate-daily-report" aria-label="Generate Daily Report">
+            <i class="fas fa-file-alt"></i>
+            <span>Generate Daily Report</span>
+          </button>
+        } @else {
+          <button class="btn-generate-daily-report ml-4 px-4 py-2 bg-green-100 text-green-700 font-medium rounded-lg border border-green-300 flex items-center gap-2 cursor-not-allowed" disabled>
+            <i class="fas fa-spinner fa-spin text-green-500"></i>
+            <span>Processing...</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card slide-up">
+      <i class="fas fa-phone text-blue-600 text-2xl"></i>
+      <h3 class="stat-title">Total Calls</h3>
+      <p class="stat-value">{{ totalCalls() }}</p>
+    </div>
+    <div class="stat-card slide-up">
+      <i class="fas fa-building text-blue-600 text-2xl"></i>
+      <h3 class="stat-title">Active Companies</h3>
+      <p class="stat-value">{{ activeCompanies() }}</p>
+    </div>
+    <div class="stat-card slide-up">
+      <i class="fas fa-user text-blue-600 text-2xl"></i>
+      <h3 class="stat-title">User's Calls</h3>
+      <p class="stat-value">{{ userCalls() }}</p>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card slide-up">
+      <h3 class="chart-title">
+        <i class="fas fa-chart-pie"></i>
+        Calls by User
+      </h3>
+      <div class="chart-container">
+        <canvas #pieChartCanvas></canvas>
+      </div>
+    </div>
+    <div class="chart-card slide-up">
+      <h3 class="chart-title">
+        <i class="fas fa-chart-line"></i>
+        Call Trend (Last 30 Days)
+      </h3>
+      <div class="chart-container">
+        <canvas #lineChartCanvas></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="recent-calls slide-up">
+    <h3 class="section-title">
+      <i class="fas fa-history"></i>
+      Recent Calls
+    </h3>
+    <app-activity-call-list [activityCalls]="recentCalls()" [activityTypes]="activityTypes()" [companies]="companies()"
+      [showNotes]="true" [companyList]="companyList()" [systems]="systems()" [users]="users()" [isLoading]="isLoading()"
+      [searchQuery]="''" [showActions]="true" [showViewAction]="true" [showEditAction]="false"
+      [showDeleteAction]="false" (detailsCall)="showDetails($event)"></app-activity-call-list>
+  </div>
+  <app-export-activity-calls (exportStarted)="isGenerating.set(true)" (exportCompleted)="isGenerating.set(false)">
+  </app-export-activity-calls>
+</div>
+
+<!-- Activity Call Details Modal -->
+@if (isDetailsVisible()) {
+<div class="modal-overlay" (click)="hideDetails()">
+  <div class="modal-container details-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="details-modal-title">
+    <div class="modal-header">
+      <div class="modal-title" id="details-modal-title">
+        <i class="fas fa-info-circle modal-icon"></i>
+        <h2>Activity Call Details</h2>
+      </div>
+      <button type="button" class="btn-close" (click)="hideDetails()" aria-label="Close modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-content flex lg:flex-row flex-col gap-6">
+        <!-- Details Section -->
+        <div class="details-section flex-1">
+          @if (selectedCall()) {
+          <div class="details-grid">
+            <!-- Company Information -->
+            <div class="detail-group">
+              <h3 class="detail-group-title">
+                <i class="fas fa-building"></i>
+                Company Information
+              </h3>
+              <div class="detail-items">
+                <div class="detail-item">
+                  <label>Company Name:</label>
+                  <span>{{ selectedCall()?.companyID ? companies()[selectedCall()!.companyID!] : 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>System Type:</label>
+                  <span>{{ selectedCompany()?.systemUsingID ? systems()[selectedCompany()!.systemUsingID!] : 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Telephone:</label>
+                  <span>{{ selectedCompany()?.companyTelephone || 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Contact Person:</label>
+                  <span>{{ selectedCompany()?.contactPerson || 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Email:</label>
+                  <span>{{ selectedCompany()?.email || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Call Information -->
+            <div class="detail-group">
+              <h3 class="detail-group-title">
+                <i class="fas fa-phone"></i>
+                Call Information
+              </h3>
+              <div class="detail-items">
+                <div class="detail-item">
+                  <label>Call Date:</label>
+                  <span>{{ selectedCall()?.callDate | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Activity Type:</label>
+                  <span>{{ selectedCall()?.typeID ? activityTypes()[selectedCall()!.typeID!] : 'N/A' }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Created By:</label>
+                  <span>{{ getUserName(selectedCall()?.createdBy) }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Created Date:</label>
+                  <span>{{ selectedCall()?.createdDate | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            @if (selectedCall()?.notes) {
+            <div class="detail-group">
+              <h3 class="detail-group-title">
+                <i class="fas fa-sticky-note"></i>
+                Notes
+              </h3>
+              <div class="notes-content">
+                <p>{{ selectedCall()?.notes }}</p>
+              </div>
+            </div>
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Call History Section -->
+        @if (selectedCall()?.companyID) {
+        <div class="call-history-section w-full lg:w-[20rem]">
+          <h3 class="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">
+            Call History for {{ companies()[selectedCall()!.companyID!] }}
+          </h3>
+          <div class="call-history max-h-[30rem] overflow-y-auto pr-2">
+            @if (companyCallHistory().length > 0) {
+            <div class="grid grid-cols-1 gap-4">
+              @for (call of companyCallHistory(); track call.id) {
+              <div
+                class="p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300 border border-gray-100"
+                [class.current-call]="call.id === selectedCall()?.id">
+                <div class="text-gray-700">
+                  <p><strong>Activity Type:</strong> {{ activityTypes()[call.typeID!] || 'N/A' }}</p>
+                  <p><strong>Notes:</strong> {{ call.notes || 'N/A' }}</p>
+                  <p><strong>Created By:</strong> {{ getUserName(call.createdBy) }}</p>
+                </div>
+                <div class="text-sm text-gray-500 mt-2">
+                  <i class="fas fa-clock mr-1 text-blue-500"></i> {{ call.callDate | date:'dd/MM/yyyy' }}
+                </div>
+                @if (call.id === selectedCall()?.id) {
+                <div class="text-xs text-blue-600 font-semibold mt-1">
+                  <i class="fas fa-arrow-right mr-1"></i> Current Call
+                </div>
+                }
+              </div>
+              }
+            </div>
+            } @else {
+            <p class="text-gray-500 italic">No call history found for this company.</p>
+            }
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+}

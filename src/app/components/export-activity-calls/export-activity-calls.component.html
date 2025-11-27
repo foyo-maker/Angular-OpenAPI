@@ -1,0 +1,73 @@
+<div *ngIf="isExportModalVisible()" class="modal-overlay">
+  <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-header">
+      <div class="modal-title" id="export-modal-title">
+        <i class="fas fa-file-export modal-icon"></i>
+        <h2>{{ isDailyReportMode() ? 'Generate Daily Report' : 'Export Activity Calls' }}</h2>
+      </div>
+      <button type="button" class="btn-close" (click)="hideExportModal()" aria-label="Close modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form [formGroup]="exportForm" (ngSubmit)="onExport()">
+        <div class="form-group grid grid-cols-1 gap-4">
+          <ng-container *ngIf="isDailyReportMode(); else exportFormFields">
+            <!-- Date Selection for Daily Report -->
+            <div>
+              <label for="selectedDate">
+                <i class="fas fa-calendar-alt label-icon"></i>
+                Report Date
+              </label>
+              <input type="date" id="selectedDate" formControlName="selectedDate" class="form-input" required />
+            </div>
+          </ng-container>
+
+          <ng-template #exportFormFields>
+            <!-- Start Date -->
+            <div>
+              <label for="startDate">
+                <i class="fas fa-calendar-alt label-icon"></i>
+                Start Date
+              </label>
+              <input type="date" id="startDate" formControlName="startDate" class="form-input" />
+            </div>
+            <!-- End Date -->
+            <div>
+              <label for="endDate">
+                <i class="fas fa-calendar-alt label-icon"></i>
+                End Date
+              </label>
+              <input type="date" id="endDate" formControlName="endDate" class="form-input" />
+            </div>
+            <!-- User Selection (only for admins) -->
+            <div *ngIf="isAdmin()">
+              <label for="userId">
+                <i class="fas fa-user label-icon"></i>
+                User
+              </label>
+              <select id="userId" formControlName="userId" class="form-input" aria-label="Select user for export">
+                <option value="">All Users</option>
+                <option *ngFor="let user of users(); trackBy: trackByUserId" [value]="user.id">
+                  {{ user.name ?? 'Unknown' }}
+                </option>
+              </select>
+            </div>
+          </ng-template>
+        </div>
+        <!-- Form Actions -->
+        <div class="form-actions mt-6">
+          <button type="button" class="btn-cancel" (click)="hideExportModal()" aria-label="Cancel">
+            <i class="fas fa-times"></i>
+            <span>Cancel</span>
+          </button>
+          <button type="submit" class="btn-save" [disabled]="isExporting() || exportForm.invalid" [attr.aria-label]="isDailyReportMode() ? 'Generate Report' : 'Export to Excel'">
+            <i class="fas fa-file-export"></i>
+            <span>{{ isDailyReportMode() ? 'Generate' : 'Export' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,114 @@
+<div *ngIf="visible" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">
+        <i class="fas fa-user modal-icon"></i>
+        <h2>Update Profile</h2>
+      </div>
+      <button type="button" class="btn-close" (click)="closeModal()" aria-label="Close modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="name">
+            <i class="fas fa-user label-icon"></i> Name *
+          </label>
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+            [class.input-invalid]="profileForm.get('name')?.touched && profileForm.get('name')?.errors"
+            placeholder="Enter your name"
+            class="form-input"
+            aria-required="true"
+          />
+       
+          <div *ngIf="profileForm.get('name')?.touched && profileForm.get('name')?.errors" class="error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              <span *ngIf="profileForm.get('name')?.errors?.['required']">Name is required.</span>
+              <span *ngIf="profileForm.get('name')?.errors?.['pattern']">Only letters, spaces, hyphens (-), and apostrophes
+                (') are allowed.</span>
+            </div>
+        </div>
+
+       <div class="form-group">
+          <label for="email">
+            <i class="fas fa-envelope label-icon"></i> Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            [class.input-invalid]="profileForm.get('email')?.touched && profileForm.get('email')?.errors"
+            placeholder="Your email"
+            class="form-input"
+            [disabled]="true"
+            aria-disabled="true"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="currentPassword">
+            <i class="fas fa-lock label-icon"></i> Current Password
+          </label>
+          <div class="input-wrapper">
+            <input
+              [type]="showCurrentPassword ? 'text' : 'password'"
+              id="currentPassword"
+              formControlName="currentPassword"
+              placeholder="Enter current password"
+              class="form-input"
+            />
+            <span 
+              class="password-toggle-icon"
+              (click)="toggleCurrentPasswordVisibility()"
+              aria-label="Toggle current password visibility"
+            >
+              <i class="fas" [ngClass]="showCurrentPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">
+            <i class="fas fa-lock label-icon"></i> New Password
+          </label>
+          <div class="input-wrapper">
+            <input
+              [type]="showNewPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              placeholder="Enter new password"
+              class="form-input"
+            />
+            <span 
+              class="password-toggle-icon"
+              (click)="toggleNewPasswordVisibility()"
+              aria-label="Toggle new password visibility"
+            >
+              <i class="fas" [ngClass]="showNewPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()" aria-label="Cancel">
+            <i class="fas fa-times"></i> <span>Cancel</span>
+          </button>
+          <button
+            type="submit"
+            class="btn-save"
+            [disabled]="profileForm.invalid || isLoading"
+            aria-label="Save changes"
+          >
+            <i class="fas" [ngClass]="isLoading ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+            <span>{{ isLoading ? 'Saving...' : 'Save Changes' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

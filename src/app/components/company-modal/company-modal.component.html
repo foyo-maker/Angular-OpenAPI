@@ -1,0 +1,100 @@
+<!-- <div class="modal-overlay" (click)="onHide()" *ngIf="isVisible">
+    <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+        aria-labelledby="company-modal-title">
+        <div class="modal-header">
+            <div class="modal-title" id="company-modal-title">
+                <i class="fas fa-building modal-icon"></i>
+                <h2>Add New Company</h2>
+            </div>
+            <button type="button" class="btn-close" (click)="onHide()" aria-label="Close modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+                <div class="form-group">
+                    <label for="companyName">
+                        <i class="fas fa-building label-icon"></i>
+                        Company Name *
+                    </label>
+                    <input type="text" id="companyName" formControlName="companyName" class="form-input"
+                        placeholder="Enter company name" aria-required="true"
+                        [class.input-invalid]="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors" />
+                    <div class="error-message" *ngIf="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.errors">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Company name is required
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyAddress">
+                        <i class="fas fa-map-marker-alt label-icon"></i>
+                        Company Address
+                    </label>
+                    <textarea id="companyAddress" formControlName="companyAddress" class="form-textarea"
+                        placeholder="Enter company address (optional)" rows="3"
+                        [class.input-invalid]="companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid"></textarea>
+                    <div class="error-message" *ngIf="companyForm.get('companyAddress')?.touched && companyForm.get('companyAddress')?.invalid">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Address cannot exceed 500 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyTelephone">
+                        <i class="fas fa-phone label-icon"></i>
+                        Telephone
+                    </label>
+                    <input type="text" id="companyTelephone" formControlName="companyTelephone" class="form-input"
+                        placeholder="Enter telephone number (optional)"
+                        [class.input-invalid]="companyForm.get('companyTelephone')?.touched && companyForm.get('companyTelephone')?.invalid" />
+                    <div class="error-message" *ngIf="companyForm.get('companyTelephone')?.touched && companyForm.get('companyTelephone')?.invalid">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Telephone cannot exceed 50 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactPerson">
+                        <i class="fas fa-user label-icon"></i>
+                        Contact Person
+                    </label>
+                    <input type="text" id="contactPerson" formControlName="contactPerson" class="form-input"
+                        placeholder="Enter contact person name (optional)"
+                        [class.input-invalid]="companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid" />
+                    <div class="error-message" *ngIf="companyForm.get('contactPerson')?.touched && companyForm.get('contactPerson')?.invalid">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Contact person cannot exceed 100 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope label-icon"></i>
+                        Email
+                    </label>
+                    <input type="email" id="email" formControlName="email" class="form-input"
+                        placeholder="Enter company email (optional)"
+                        [class.input-invalid]="companyForm.get('email')?.touched && companyForm.get('email')?.invalid" />
+                    <div class="error-message" *ngIf="companyForm.get('email')?.touched && companyForm.get('email')?.invalid">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Please enter a valid email address
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" (click)="onHide()" aria-label="Cancel">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </button>
+                    <button type="submit" class="btn-save" [disabled]="companyForm.invalid"
+                        aria-label="Create company">
+                        <i class="fas fa-plus"></i>
+                        <span>Create</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> -->

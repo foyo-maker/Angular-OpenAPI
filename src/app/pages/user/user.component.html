@@ -1,0 +1,133 @@
+<app-navbar></app-navbar>
+<div class="user-container">
+  <div class="header">
+    <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()" aria-label="Go back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>User Management</h1>
+      <p class="subtitle">Manage and organize your users</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="search" [(ngModel)]="searchQuery" (input)="onSearch()" placeholder="Search users..."
+            class="search-input" aria-label="Search users" />
+          <button *ngIf="searchQuery" type="button" class="clear-search" (click)="searchQuery = ''; onSearch()"
+            aria-label="Clear search">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button type="button" class="btn-add" (click)="showForm()" [disabled]="isLoading()" aria-label="Add new user">
+        <i class="fas fa-plus"></i>
+        <span>Add User</span>
+      </button>
+    </div>
+  </div>
+
+  <app-user-list [users]="paginatedUsers()" [loading]="isLoading()" [paginationData]="paginationData()"
+    [sortData]="sortData()" (editUser)="onEditUser($event)" (deleteUser)="onDeleteUser($event)"
+    (sortChanged)="onSortChanged($event)" (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)">
+  </app-user-list>
+
+  <div *ngIf="isFormVisible()" class="modal-overlay" (click)="hideForm()">
+    <div class="modal-container" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">
+          <i class="fas fa-user modal-icon"></i>
+          <h2>{{ editingUser() ? 'Edit User' : 'Add New User' }}</h2>
+        </div>
+        <button type="button" class="btn-close" (click)="hideForm()" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <label for="name">
+              <i class="fas fa-user label-icon"></i> Name *
+            </label>
+            <input type="text" id="name" formControlName="name"
+              [class.input-invalid]="userForm.get('name')?.touched && userForm.get('name')?.errors"
+              placeholder="Enter user name" class="form-input" aria-required="true" />
+            <div *ngIf="userForm.get('name')?.touched && userForm.get('name')?.errors" class="error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              <span *ngIf="userForm.get('name')?.errors?.['required']">Name is required.</span>
+              <span *ngIf="userForm.get('name')?.errors?.['pattern']">Only letters, spaces, hyphens (-), and apostrophes
+                (') are allowed.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">
+              <i class="fas fa-envelope label-icon"></i> Email *
+            </label>
+            <input type="email" id="email" formControlName="email"
+              [class.input-invalid]="userForm.get('email')?.touched && userForm.get('email')?.errors"
+              placeholder="Enter email" class="form-input" aria-required="true" />
+            <div *ngIf="userForm.get('email')?.touched && userForm.get('email')?.errors" class="error-message">
+              <i class="fas fa-exclamation-circle"></i>
+              <span *ngIf="userForm.get('email')?.errors?.['required']">Email is required.</span>
+              <span *ngIf="userForm.get('email')?.errors?.['email']">Invalid email format.</span>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label for="password">
+              <i class="fas fa-lock label-icon"></i> {{ editingUser() ? 'New Password' : 'Password' }}{{ editingUser() ? '' : ' *' }}
+            </label>
+            <div class="input-wrapper">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                [class.input-invalid]="userForm.get('password')?.touched && userForm.get('password')?.errors"
+                placeholder="{{ editingUser() ? 'Leave blank to keep current password' : 'Enter password' }}"
+                class="form-input"
+                [attr.aria-required]="!editingUser()"
+              />
+              <span 
+                class="password-toggle-icon"
+                (click)="togglePasswordVisibility()"
+                aria-label="Toggle password visibility"
+              >
+                <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </span>
+            </div>
+            <div *ngIf="userForm.get('password')?.touched && userForm.get('password')?.errors" class="error-message">
+              <i class="fas fa-exclamation-circle"></i> Password is required
+            </div>
+          </div>
+
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="hideForm()" aria-label="Cancel">
+              <i class="fas fa-times"></i> <span>Cancel</span>
+            </button>
+            <button type="submit" class="btn-save" [disabled]="userForm.invalid"
+              [attr.aria-label]="editingUser() ? 'Update user' : 'Create user'">
+              <i class="fas" [ngClass]="editingUser() ? 'fa-edit' : 'fa-plus'"></i>
+              <span>{{ editingUser() ? 'Update' : 'Create' }}</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

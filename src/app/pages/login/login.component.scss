@@ -1,0 +1,142 @@
+.login-container {
+  @apply flex justify-center items-center min-h-screen;
+  @apply bg-gray-100;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.login-form {
+  @apply bg-white p-8 rounded-2xl shadow-2xl;
+  @apply w-full max-w-md;
+  animation: slideUp 0.3s ease-out;
+}
+
+.login-form h2 {
+  @apply text-2xl font-bold text-gray-900 mb-6 text-center;
+  background: linear-gradient(135deg, #aec918 0%, #049667 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.form-group {
+  @apply mb-6 relative;
+}
+
+.form-group label {
+  @apply flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2;
+}
+
+.form-control {
+  @apply w-full px-4 py-3 border border-gray-200 rounded-lg;
+  @apply focus:ring-2 focus:border-transparent;
+  @apply transition-all duration-200 ease-in-out;
+  @apply bg-gray-100 focus:bg-gray-50;
+  font-size: 14px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding-right: 40px; /* Added to accommodate the toggle icon */
+
+  &::placeholder {
+    @apply text-gray-400;
+  }
+
+  &:focus {
+    ring-color: #70b21c;
+    box-shadow: 0 0 0 2px rgba(112, 178, 28, 0.2);
+  }
+
+  &.is-invalid {
+    @apply border-red-300 bg-red-50 focus:ring-red-500;
+  }
+}
+
+.password-toggle-icon {
+  @apply absolute right-3 top-11 text-gray-500 cursor-pointer;
+  font-size: 16px;
+  transition: color 0.2s ease-in-out;
+
+  &:hover {
+    @apply text-gray-700;
+  }
+}
+
+.invalid-feedback {
+  @apply flex items-center gap-2 mt-2 text-sm text-red-600;
+
+  small {
+    font-size: 12px;
+  }
+}
+
+.btn {
+  @apply w-full px-6 py-3 rounded-lg font-semibold;
+  @apply transition-all duration-200 ease-in-out;
+  @apply flex items-center justify-center gap-2;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #70b21c, #049667);
+  @apply text-white shadow-lg hover:shadow-xl;
+  @apply transform hover:scale-105 active:scale-95;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    background: linear-gradient(135deg, #2a9e31, #049667);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.5s;
+  }
+
+  &:hover::before {
+    left: 100%;
+  }
+
+  &:disabled {
+    @apply opacity-50 cursor-not-allowed transform-none;
+  }
+}
+
+.spinner-border {
+  @apply w-4 h-4 border-2 border-current border-r-transparent rounded-full;
+  animation: spinner-border 0.75s linear infinite;
+}
+
+.spinner-border-sm {
+  @apply w-3 h-3 border-2;
+}
+
+.me-2 {
+  @apply mr-2;
+}
+
+@keyframes spinner-border {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .login-form {
+    @apply mx-4 p-6;
+  }
+}

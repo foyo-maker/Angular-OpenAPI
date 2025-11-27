@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "https://localhost:7001/swagger/v1/swagger.json",
+  "output": "src/app/api",
+  "ignoreUnusedModels": false,
+  "removeStaleFiles": true,
+  "enumStyle": "alias",
+  "methodStyle": "operationId",
+  "operationIdMethodNames": true,
+  "fallbackPropertyName": "operationId",
+  "serviceNameSuffix": "Service",
+  "modelNameSuffix": "",
+  "skipJsonSuffix": true,
+  "supportsArraySerialization": true
+}

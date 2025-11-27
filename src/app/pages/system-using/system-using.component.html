@@ -1,0 +1,116 @@
+<app-navbar></app-navbar>
+<div class="system-using-container">
+  <div class="header">
+    <div class="back-button-container">
+      <button type="button" class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back</span>
+      </button>
+    </div>
+    <div class="title-section">
+      <h1>System Using Management</h1>
+      <p class="subtitle">Manage and organize your system types</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="left-controls">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="search"
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            placeholder="Search system types..."
+            class="search-input"
+          />
+          @if (searchQuery) {
+            <button type="button" class="clear-search" (click)="searchQuery = ''; onSearch()">
+              <i class="fas fa-times"></i>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <button 
+        type="button" 
+        class="btn-add" 
+        (click)="showForm()" 
+        [disabled]="isLoading()"
+      >
+        <i class="fas fa-plus"></i>
+        <span>Add System Type</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pass pagination and sort data to child component -->
+  <app-system-using-list
+    [systemUsing]="paginatedSystemUsing()"
+    [loading]="isLoading()"
+    [paginationData]="paginationData()"
+    [sortData]="sortData()"
+    (editSystemUsing)="onEditSystemUsing($event)"
+    (deleteSystemUsing)="onDeleteSystemUsing($event)"
+    (sortChanged)="onSortChanged($event)"
+    (pageChanged)="onPageChanged($event)"
+    (pageSizeChanged)="onPageSizeChanged($event)"
+  ></app-system-using-list>
+
+  <!-- Modal Popup Form -->
+  @if (isFormVisible()) {
+    <div class="modal-overlay" (click)="hideForm()">
+      <div class="modal-container" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fas fa-tag modal-icon"></i>
+            <h2>{{ editingSystemUsing() ? 'Edit System Type' : 'Add New System Type' }}</h2>
+          </div>
+          <button type="button" class="btn-close" (click)="hideForm()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form [formGroup]="systemUsingForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label for="name">
+                <i class="fas fa-tag label-icon"></i>
+                System Type Name *
+              </label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                [class.input-invalid]="systemUsingForm.get('name')?.touched && systemUsingForm.get('name')?.errors"
+                placeholder="Enter system type name"
+                class="form-input"
+              />
+              @if (systemUsingForm.get('name')?.touched && systemUsingForm.get('name')?.errors) {
+                <div class="error-message">
+                  <i class="fas fa-exclamation-circle"></i>
+                  System type name is required
+                </div>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-cancel" (click)="hideForm()">
+                <i class="fas fa-times"></i>
+                <span>Cancel</span>
+              </button>
+              <button type="submit" class="btn-save" [disabled]="systemUsingForm.invalid">
+                <i class="fas fa-{{ editingSystemUsing() ? 'edit' : 'plus' }}"></i>
+                <span>{{ editingSystemUsing() ? 'Update' : 'Create' }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

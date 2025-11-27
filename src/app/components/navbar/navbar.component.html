@@ -1,0 +1,81 @@
+<nav class="navbar">
+  <div class="nav-brand">
+    <a routerLink="/dashboard" class="brand-link">
+      
+      <img src="/logo.png" alt="Logo" class="brand-logo" />
+      Sales Call Website
+    </a>
+  </div>
+
+  <div class="nav-menu" *ngIf="authService.isAuthenticated()">
+    <a routerLink="/dashboard" routerLinkActive="active">
+      <i class="fas fa-home"></i>
+      Dashboard
+    </a>
+
+
+    <!-- Management Dropdown -->
+    <div class="dropdown" [class.active]="isDropdownOpen">
+      <button class="dropdown-toggle" (click)="toggleDropdown()">
+        <i class="fas fa-cogs"></i>
+        Management
+        <i class="fas fa-chevron-down dropdown-icon"></i>
+      </button>
+      <div class="dropdown-menu">
+        <div class="dropdown-header">
+          <i class="fas fa-tools"></i>
+          System Management
+        </div>
+        <a routerLink="/company" class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-building"></i>
+          Manage Companies
+        </a>
+        <a routerLink="/activity-type" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-tags"></i>
+          Manage Activity Type
+        </a>
+        <a routerLink="/system-using" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-server"></i>
+          Manage System Type
+        </a>
+        <a routerLink="/area" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-server"></i>
+          Manage Area
+        </a>
+        <a routerLink="/customer-type" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-server"></i>
+          Manage Customer Type
+        </a>
+        <a routerLink="/activity-call" class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-phone"></i>
+          Manage Activity Call
+        </a>
+        <a routerLink="/user" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-users"></i>
+          Manage Users
+        </a>
+        <!-- <a routerLink="/user" *ngIf="isAdmin()"  class="dropdown-item" (click)="closeDropdown()">
+          <i class="fas fa-users"></i>
+          Report Listing
+        </a> -->
+      </div>
+    </div>
+    <a (click)="toggleProfile()" class="profile-link">
+      <i class="fas fa-user"></i>
+      Profile
+    </a>
+  </div>
+
+  <div class="user-menu" *ngIf="authService.isAuthenticated()">
+    <span class="user-welcome">
+      <i class="fas fa-user-circle"></i>
+      Welcome, {{ authService.currentUser()?.name }}
+    </span>
+    <button class="logout-btn" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      Logout
+    </button>
+  </div>
+  <app-profile-modal [visible]="showProfileModal" [user]="authService.currentUser()" (close)="closeProfile()">
+  </app-profile-modal>
+</nav>
